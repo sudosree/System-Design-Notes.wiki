@@ -14,12 +14,12 @@ There are two types of quorums -
 * Sloppy Quorum
 
 ## Strict Quorum
-This quorum should satisfy the following condition -
-W + R > N
-If this condition is satisfied then we can expect to get up-to-date value when reading because at least one of the R nodes will always have the latest data.
-If N is odd then W and R can be (N + 1) / 2
+This quorum should satisfy the following condition -  
+W + R > N  
+If this condition is satisfied then we can expect to get up-to-date value when reading because at least one of the R nodes will always have the latest data.  
+If N is odd then W and R can be (N + 1) / 2  
 If N is even the W and R can be 1 + (N / 2)
 
-Case 1 : When N is odd, N = 5, W = R = 3
+Case 1 : When N is odd, N = 5, W = R = 3  
 Case 2 : When N is even, N = 4, W = 3, R = 2
 
