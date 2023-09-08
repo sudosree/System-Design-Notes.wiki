@@ -21,5 +21,8 @@ If N is odd then W and R can be (N + 1) / 2
 If N is even the W and R can be 1 + (N / 2)
 
 Case 1 : When N is odd, N = 5, W = R = 3  
+
+![Read Write Quorum](https://github.com/sudosree/System-Design-Notes/blob/main/Read-Write-Quorum-1.drawio.png)
+
 Case 2 : When N is even, N = 4, W = 3, R = 2
 
