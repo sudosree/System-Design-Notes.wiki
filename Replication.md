@@ -9,9 +9,9 @@
 2. High Availability and No single point of failure - There will be no single point of failure as the data is replicated across different machines. The system will remain available and continue to function even if one node goes down as the data can still be served from other nodes
 3. To increase read throughput - Multiple nodes can serve the read requests as the data is replicated on different nodes
 
-# Types of Replication
-## Single Leader Replication
-## Multi Leader Replication
-## Leaderless Replication
+## Types of Replication
+### Single Leader Replication
+### Multi Leader Replication
+### Leaderless Replication
 
 
