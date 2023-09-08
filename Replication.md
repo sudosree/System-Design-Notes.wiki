@@ -1,6 +1,4 @@
-# Replication
 
-## What is Replication ?
 * Keeping a copy of the same data on different machines in different geographical locations
 * Provides redundancy and high availability
 * It's resilient. No single point of failure
