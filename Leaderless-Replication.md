@@ -18,8 +18,8 @@ This quorum should satisfy the following condition -
 W + R > N  
 If this condition is satisfied then we can expect to get up-to-date value when reading because at least one of the R nodes will always have the latest data. If fewer than W and R nodes are available then write and read requests cannot be processed.  
 
-Case 1 : When fewer than W nodes are available, N = 4, W = 3 but only W = 2 nodes are available
-Case 2 : When fewer than R nodes are available, N = 4, R = 2 but only R = 1 node is available  
+Case 1 : When fewer than W nodes are available, N = 4, W = 3 but only W = 2 nodes are available W + R > N read request will give new data  
+Case 2 : When fewer than R nodes are available, N = 4, R = 2 but only R = 1 node is available W + R < N read request will give stale data
 
 ![Write Request](https://github.com/sudosree/System-Design-Notes/blob/main/Read-Write-Quorum-1-Page-3.drawio.png) 
 
@@ -30,8 +30,8 @@ Case 2 : When fewer than R nodes are available, N = 4, R = 2 but only R = 1 node
 In the above case if we allow the write and read requests to be processed even though the no. of nodes are less than the W and R nodes then we might end up reading stale data. In the first read scenario we happen to read from the up-to-date replica but in the second we read from the stale replica.
 
 This quorum condition allow the system to tolerate unavailable nodes as follows -  
-* If W < N , system can still process writes if one node is unavailable
-* If R < N , system can still process reads if one node is unavailable  
+* If W < N , system can still process writes if a node is unavailable
+* If R < N , system can still process reads if a node is unavailable  
 
 If N is odd then W and R can be (N + 1) / 2  
 If N is even the W and R can be 1 + (N / 2)
@@ -77,10 +77,46 @@ If this condition is satisfied W + R <= N then
 * will lead to high availability and less latency
 * but there will be chances that you will read stale data because the read will not include the nodes that has the latest data
 
-## Limitations / Caveats of Quorum
+### When should you use Strict Quorum
+When your application needs -
+* High Availability
+* Eventually Consistent
+* Low Latency
+* Read should always return latest data
+
+### Pros of Strict Quorum
+* High Availability - as you don't need to wait for the response from all the replicas
+* Low latency - as you don't need to wait for the response from all the replicas
+* No single point of failure
+* Faster reads and writes
+* Reads return latest data
+
+### Limitations / Caveats of Strict Quorum
+* If the no. of replicas falls below W and R then write and read request are not processed.
 * If Sloppy Quorum is used then W writes may end up in different nodes not on the designated N nodes and the reads might return stale data as there will be no overlap between the W and R nodes.
 * If writes happen concurrently then reads might get stale data as we are not sure which write happened first. We can resolve the write conflicts by last write win strategy but there can be loss of data.
-* If writes and reads happens concurrently then writes may be replicated in some replicas not all the W replicas and reads might get new or old data.
-* If 
+* If writes and reads happens concurrently then writes may be replicated in some replicas fewer than the W replicas and then reads might get new or old data.
+* If writes are successful on some replicas but failed on other replicas so overall it is successful on fewer than W replicas and if it's not rolled back on the successful replicas then read request might get new value even though the write request got failed as a whole. But if the write request is rolled back then read request will get the old data. So there is no guarantee what value the read request will return.
+* Quorum condition - W + R > N can break if the replica with the new data fails and it is restored with the old data from the other replica and so there will be fewer than W nodes with the latest data.
+
+
+## Sloppy Quorum
+This quorum should be used when the application needs -  
+* High write availability
+* Low latency
+* Eventual consistency
+* No single point of failure
+* Faster reads and writes
+* Reads return stale data
+
+A cluster contains several nodes say M nodes and N is the subset of nodes from the M nodes i.e. N < M. When a network partition occurs some replicas from the N nodes might not be reachable. When the quorum of W and R nodes are not reachable there are two choices -
+* The system will not accept any writes and read requests as the no. of write nodes are less than W and the no. of read nodes are less than R
+* The system will accept the write requests but those write requests will be written to the nodes that are reachable but are not part of the designated N nodes. Those nodes are outside of N nodes but are present in the cluster. This is called Sloppy Quorum.
+E.g of databases that support Sloppy Quorum - Cassandra, Dynamo DB, Voldemort, Riak 
+
+In Sloppy Quorum write requests are temporarily written to some other nodes outside of N nodes as some of the nodes are not reachable but the write and read quorum should satisfy i.e. minimum write requests should be W nodes and minimum read requests should be R nodes. The write and read quorums were not satisfied within the N nodes as only some of the nodes were reachable.
+
+### Hinted Handoff
+Once the network partition resolves then the data is copied to all the W nodes within the designated N nodes from the nodes where the data was actually written temporarily.
 
 
