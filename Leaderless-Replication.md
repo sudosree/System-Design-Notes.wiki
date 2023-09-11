@@ -1,6 +1,6 @@
 ## What is Leaderless Replication ?
 * There is no concept of leader in this replication
-* Users can send write and read requests to several replicas and those replicas send data to other replicas asynchronously
+* Users send write and read requests to several replicas in parallel in order to detect and correct nodes with stale data
 * Follows write and read quorums i.e user sends write and read requests to some no. of replicas before returning success
 * No single point of failure as there are multiple replicas to accept the read and write requests
 * Provides high availability, faster reads and writes
@@ -52,7 +52,7 @@ Case 2 : When N is even, N = 4, W = 3, R = 2
 Replica 2 will have latest data and Replica 3 will have stale data
 
 ## How an unavailable node catch up with the data when it comes back online ?
-In Leaderless replication eventually all the data will be copied to all the replicas. There are two ways -
+In Leaderless replication eventually all the data will be copied to all the replicas. There are two ways by which an unavailable node can catch up with the data once it comes back online -
 1. Read Repair 
 * Users reads from multiple replicas in parallel. It can detect the stale and new values using the version number.
 * System copies the new value to the stale replica.
@@ -114,9 +114,46 @@ A cluster contains several nodes say M nodes and N is the subset of nodes from t
 * The system will accept the write requests but those write requests will be written to the nodes that are reachable but are not part of the designated N nodes. Those nodes are outside of N nodes but are present in the cluster. This is called Sloppy Quorum.
 E.g of databases that support Sloppy Quorum - Cassandra, Dynamo DB, Voldemort, Riak 
 
-In Sloppy Quorum write requests are temporarily written to some other nodes outside of N nodes as some of the nodes are not reachable but the write and read quorum should satisfy i.e. minimum write requests should be W nodes and minimum read requests should be R nodes. The write and read quorums were not satisfied within the N nodes as only some of the nodes were reachable.
+In Sloppy Quorum write requests are temporarily written to some other nodes outside of N nodes as some of the nodes are not reachable within the N nodes but write and read requests should still satisfy W and R nodes.
 
 ### Hinted Handoff
 Once the network partition resolves then the data is copied to all the W nodes within the designated N nodes from the nodes where the data was actually written temporarily.
+
+## How to resolve Concurrent Writes ?
+There are two conflict resolution approaches -
+1. Last Write Wins (Discarding Concurrent Writes)
+* Assign a unique identifier to each write request say timestamp as write requests don't have natural ordering.
+* Whichever write request has bigger timestamp accept it and discard the write request with earlier timestamp.
+* There will be loss of data as we are simply discarding the write request based on the timestamp.
+* Cassandra uses this conflict resolution technique.
+* This technique is suitable for cache where you can afford to lose data but not in other scenarios where losing data is not acceptable.
+2. Happens-Before Relationship
+* It detects whether two operations are concurrent or not.
+* Two operations are concurrent if neither happens before the other i.e. neither knows about the other
+* If there are two operations A and B there are three cases - A happened before B, B happened before A or A and B are concurrent
+
+### How to capture Happens-Before Relationship
+There is an algorithm that captures the relationship. It works as follows -  
+* Server maintains a version number for every key, it increments the version number every time whenever a value corresponding to a key is written or over written and stores the version number along with the value written.
+* When a client reads a key, server returns all the values that is not overwritten along with the latest version number. Client must read a key before writing.
+* When a client writes to a key, it must send the version number it received from the prior read and it should merge all the values together from the prior read and send it to the server.
+* When the server receives the write request with a version number, it overwrites all the values with the given version number or below but do not overwrite any higher version number (as those are concurrent requests)
+* This algorithm do not silently drops any data. It keeps track of every data.
+
+![Happens-Before Relationship](https://github.com/sudosree/System-Design-Notes/blob/main/Read-Write-Quorum-1-Page-7.drawio.png)
+
+* In the above diagram after both the client completes the write requests to the database replica, it has two concurrent values 
+* Client has to merge those concurrent values, there are two ways -
+* It can pick one of the value with the highest version number or it can pick based on the timestamp (Last Write Wins) but in both the cases there will be loss of data
+* Merging concurrent values or siblings are complex. It can be done by some data structures.
+
+### Version Vectors
+* When concurrent writes happens on multiple replicas, keeping only version number for each key will not work. You need to use version number of every replica as well as for each key. 
+* Each replica updates the version number of a key whenever data is written to that key and also keep track of the version number of the other replicas it has seen so far.
+* Collection of version numbers from all the replicas is called Version Vectors.
+* When a client reads it receives version vectors from the database
+* When a client writes, it needs to send the version vectors to the database
+
+
 
 
