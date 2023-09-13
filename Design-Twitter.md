@@ -106,7 +106,7 @@ Schemas of different entities
 * tweetId
 
 ### What type of database you should choose ?
-* As we will be storing 90 PB of data (5 years) we should go for NoSQL
+* As we will be storing huge amount of data (90 PB of data for 5 years) we should go for NoSQL
 * NoSQL is easier to scale and huge amount of data can be stored
 * We can store the followers and followee relationship in a Graph based database like Neo4j
 * Tweets information can be stored in Cassandra
