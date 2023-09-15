@@ -120,7 +120,8 @@ Schemas of different entities
 * When a user creates a tweet the system first calculates the partition key or shard key from it's userId 
 * Then it goes to the Load Balancer then to the Application Server 
 * From the application server it goes to the particular partition or database replica based on the partition key. The database will be NoSQL as we will be storing huge amount of tweets. 
-* After the tweet gets saved in the database it will be saved in cache (we can use Redis as a cache). It will be an LRU cache. We can store the tweets of all users given there is enough space. Format will look like - user_id -> <tweet_id_1, tweet_id_2, tweet_id_3, .... > and  
+* After the tweet gets saved in the database it will be saved in cache (we can use Redis as a cache). It will be an LRU cache. We can store the tweets of all users given there is enough space. Format will look like - 
+user_id -> <tweet_id_1, tweet_id_2, tweet_id_3, .... >  
 tweet_id_1 -> tweet text  
 tweet_id_2 -> tweet text  
 .....  
@@ -144,8 +145,9 @@ There are two ways to partition it -
 * In order to avoid this we can cache some of the hot user's tweets in a separate cache called Celebrity or Hot user cache.
 
 #### How to generate Home Timeline based on the above approach ?
-* You need to get all the followees of a user. You can get this information from the database or from User Follower cache. The information will be stored like - user_id -> <followee_id_1, followee_id_2, followee_id_3, ... >
-* You need to fetch all the tweets made by a particular followee from the User Timeline cache or from the database (from different partitions if the tweets are not present in cache) and combine the result and order it by timestamp and will return it. If the followee is a celebrity the fetch all the tweets from the Celebrity cache. This approach is not good as it will increase the latency. 
+* You need to get all the followees of a user. You can get this information from the database or from User Follower cache. The information will be stored like -   
+user_id -> <followee_id_1, followee_id_2, followee_id_3, ... >
+* You need to fetch all the tweets made by a particular followee from the User Timeline cache or from the database (from different partitions if the tweets are not present in cache) and combine the result and order it by timestamp and return it. If the followee is a celebrity then fetch all the tweets from the Celebrity cache. This approach is not good as it will increase the latency. 
 * We will look at different approach in the Home Timeline Generation Flow.
 
 2. Based on TweetId
@@ -156,6 +158,33 @@ There are two ways to partition it -
 ### User Follow Flow
 
 ### User Timeline Generation Flow or Tweet Read Flow
-
+* When there is a read request to read all the tweets of a particular user the system first generates the partition key from the userId
+* The system first tries to read from the User Timeline cache if it's a normal user. If it's a celebrity user it tries to read from the Celebrity or Hot user cache.
+* If the tweet is not present in the cache it will retrieve it from the corresponding partition based on the partition key and then store it in the cache.
+* It will read the tweet from the read replica.
 
 ### Home Timeline Generation Flow
+* The approach discussed in How to generate Home Timeline based on the above approach will not work as it will increase the latency.
+* Whenever any user posts a tweet we have to make sure that this tweet should be available in the Home Timeline of all the users who follow this user
+* Home Timeline should be pregenerated so that when any requests comes for the Home Timeline of a user it will be available beforehand.
+* There are three approaches to generate the Home Timeline -
+
+1. Push Model
+* Whenever any user posts a tweet it will be pushed to the home timeline of all the users who follow this user or to the followers.
+* When a user posts a tweet or creates a tweet the tweet will be saved in the database or to the User Timeline cache or to the Celebrity cache.
+* Once the tweet is saved in the database or in the cache the application server will send a request to the database or to the User Follower cache to get the information about all the followers of the user. This cache will store two type of information - Followers and Followees.  
+This is the followee infomration -  
+<user_id or followee_id> - <follower_id_1, follower_id_2, .... >  
+This is the follower infomration -  
+<user_id or follower_id> - <followee_id_1, followee_id_2, .... >
+* Once it gets all the followers it then send out the tweet to the Home Timeline cache of all the followers. 
+* This approach will work if a user has few thousands followers i.e the user is a normal user.
+* If the user is a Celebrity it will have millions of followers and updating the Home Timeline of millions of followers doesn't make sense. It will increase the latency.
+* To handle this case there is another approach called Pull Model.
+#### How does the Home Timeline cache of all the followers gets updated with the tweet ?
+* Whenever any user posts a tweet it goes to the Application Server and then it is published to Kafka. All the tweets are published to Kafka.
+* There is a service called Tweet Processor that will continuously consume Tweets from the Kafka and then will sent the tweets to the Home Timeline cache of all the followers.
+
+2. Pull Model
+
+3. Push and Pull Model
