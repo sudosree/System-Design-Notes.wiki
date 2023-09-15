@@ -90,10 +90,10 @@ Schemas of different entities
 * userId
 * Name
 * Email
-### 3. Follower Table (a user who follows other users)
+### 3. Follower Table (user or follower who follows other users or followees)
 * userId
 * followeeId
-### 4. Followee Table (a user who has followers)
+### 4. Followee Table (user or followee who has followers)
 * userId
 * followerId
 ### 5. Comment Table
@@ -109,6 +109,53 @@ Schemas of different entities
 * As we will be storing huge amount of data (90 PB of data for 5 years) we should go for NoSQL
 * NoSQL is easier to scale and huge amount of data can be stored
 * We can store the followers and followee relationship in a Graph based database like Neo4j
-* Tweets information can be stored in Cassandra
+* Cassandra can be used as NoSQL database
 
 ## High Level Design
+
+## Understand the System Flow
+
+### Tweet Creation Flow
+* Tweets contains text, links, images and videos. Text and links are stored in database and images and videos will be stored in Object Storage like Amazon S3 or Google Cloud Storage
+* When a user creates a tweet the system first calculates the partition key or shard key from it's userId 
+* Then it goes to the Load Balancer then to the Application Server 
+* From the application server it goes to the particular partition or database replica based on the partition key. The database will be NoSQL as we will be storing huge amount of tweets. 
+* After the tweet gets saved in the database it will be saved in cache (we can use Redis as a cache). It will be an LRU cache. We can store the tweets of all users given there is enough space. Format will look like - user_id -> <tweet_id_1, tweet_id_2, tweet_id_3, .... > and  
+tweet_id_1 -> tweet text  
+tweet_id_2 -> tweet text  
+.....  
+.....  
+* There will be two types of cache for storing the tweets.
+* User Timeline Cache - It contains the information of all tweets of all users.
+* If the tweet is made by a Celebrity then cache it in Celebrity cache. As the no. of tweets made by a celebrity cache will be more compared to the normal user.
+* Consider for each user we can store at most 10 tweets in the cache. When the 11th request will come the least recently used tweet will be evicted from the cache and the 11th request will be stored in the cache.
+* As the read requests will be more compared to write requests we need multiple read replicas to reduce the read latency.
+* There will be multiple read replicas of a single partition.
+
+#### Why there is a need to partition the database ?
+Single database server can't store all the tweets made by all the users as the amount of tweets will be huge. So we need to partition the database. There will be multiple replicas (read replicas) of those partitions.
+
+#### How to partition the database ?
+There are two ways to partition it -
+1. Based on UserId
+* If we shard or partition based on userId then all the tweets, likes, comments, followers and followee information will be stored in a single partition.
+* The data will not be scattered among multiple partitions. We will know that for a particular user we need to go to a particular partition to get all the information.
+* But the drawback of this approach is if a particular user is a Celebrity then it will have lots of tweets and the partition that will be storing this celebrity user data will become heavy or unbalanced.
+* In order to avoid this we can cache some of the hot user's tweets in a separate cache called Celebrity or Hot user cache.
+
+#### How to generate Home Timeline based on the above approach ?
+* You need to get all the followees of a user. You can get this information from the database or from User Follower cache. The information will be stored like - user_id -> <followee_id_1, followee_id_2, followee_id_3, ... >
+* You need to fetch all the tweets made by a particular followee from the User Timeline cache or from the database (from different partitions if the tweets are not present in cache) and combine the result and order it by timestamp and will return it. If the followee is a celebrity the fetch all the tweets from the Celebrity cache. This approach is not good as it will increase the latency. 
+* We will look at different approach in the Home Timeline Generation Flow.
+
+2. Based on TweetId
+* If we partition based on TweetId then every tweet will go to different partitions and we won't know which partition contains all the tweets of a particular user.
+* All the tweets of a particular user will be spread across multiple partitions.
+* In order to get all the tweets of a particular user we have to tap all the partitions and get all the tweets for a user from every partition and combine then and then return it. This approach is not good as it will increase the latency.
+
+### User Follow Flow
+
+### User Timeline Generation Flow or Tweet Read Flow
+
+
+### Home Timeline Generation Flow
