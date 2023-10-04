@@ -11,3 +11,7 @@
 ## Why Partitions are required ?
 * For scalability, to scale the system
 * For query throughput, to distribute the query load throughput
+
+## Use case of Partitions
+### Twitter Celebrity use case
+* 
