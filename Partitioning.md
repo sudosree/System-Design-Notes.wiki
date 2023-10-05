@@ -12,6 +12,17 @@
 * For scalability, to scale the system
 * For query throughput, to distribute the query load throughput
 
-## Use case of Partitions
-### Twitter Celebrity use case
-* 
+## Twitter Celebrity use case
+* As twitter has millions of celebrity users it's not possible to store all the celebrity user's information on a single database server or node
+* There is a need to partition the data
+
+## Types of Partition strategies
+### Random Assignment
+* In this strategy data objects are randomly distributed across the nodes
+* This random assignment evenly distributes the data across the nodes. It prevents nodes from becoming hotspots.
+* Cons are -
+* Due to random distribution of data we do not know which nodes holds which data. It becomes difficult for clients to identify the nodes which holds the data.
+* Difficult to scale to handle the dynamic load due to random distribution of data.
+
+### Key Range Partitioning
+
