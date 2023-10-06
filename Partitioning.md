@@ -31,3 +31,6 @@
 * Cons are -
 * Not an optimal solution
 * Difficult to scale to handle the dynamic load
+
+### Hash based Partitioning
+
