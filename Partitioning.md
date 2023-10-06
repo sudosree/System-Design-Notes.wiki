@@ -17,12 +17,17 @@
 * There is a need to partition the data
 
 ## Types of Partition strategies
-### Random Assignment
+### Random Partitioning
 * In this strategy data objects are randomly distributed across the nodes
 * This random assignment evenly distributes the data across the nodes. It prevents nodes from becoming hotspots.
 * Cons are -
 * Due to random distribution of data we do not know which nodes holds which data. It becomes difficult for clients to identify the nodes which holds the data.
 * Difficult to scale to handle the dynamic load due to random distribution of data.
 
-### Key Range Partitioning
-
+### Range based Partitioning
+* In this strategy partitions are assigned range of values 
+* Data objects are stored in partitions based on their range of values
+* Data might not be uniformly distributed among the partitions as some range might have more data or keys compared to other range
+* Cons are -
+* Not an optimal solution
+* Difficult to scale to handle the dynamic load
