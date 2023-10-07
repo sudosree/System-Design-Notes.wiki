@@ -25,12 +25,51 @@
 * Difficult to scale to handle the dynamic load due to random distribution of data.
 
 ### Range based Partitioning
-* In this strategy partitions are assigned range of values 
-* Data objects are stored in partitions based on their range of values
-* Data might not be uniformly distributed among the partitions as some range might have more data or keys compared to other range
-* Cons are -
-* Not an optimal solution
+* In this strategy partitions are assigned range of keys 
+* Data objects are stored in partitions based on their range of keys
+* Range of keys might not be evenly spaced as the data might not be uniformly distributed
+* Some partitions might have more data compared to others
+* This partition strategy is being used by - HBase, RethinkDB, MongoDB before 2.4 version
+#### Pros
+* Range queries are easy
+* Keys can be sorted inside a partition
+#### Cons
+* Not an optimal solution as data might not be evenly distributed among the partitions which can lead to hot partitions or skewed partitions
 * Difficult to scale to handle the dynamic load
 
-### Hash based Partitioning
+#### Example
+* We have a huge list of songs and it can be stored in a single node. It needs to be partitioned.
+* We can partition the songs based on the English alphabets
+* There are 5 partitions and we can assign a range of keys to each partition
+* Partition 1 -> A to E (contains the songs that starts with A, B, C, D and E)
+* Partition 2 -> F to J (contains the songs that starts with F, G, H, I and J)
+* Partition 3 -> K to O (contains the songs that starts with K, L, M, N and O)
+* Partition 4 -> P to T (contains the songs that starts with P, Q, R, S and T)
+* Partition 5 -> U to Z (contains the songs that starts with U, V, W, X, Y and Z)
 
+### Hash based Partitioning
+* Assign range of hashes to each partitions instead of range of keys
+* Use a hash function to compute the hash of a key
+* Every key whose hash falls within a partition's range will be stored in that partition
+* This partition strategy is being used by - MongoDB, Cassandra
+#### Pros
+* Keys will be evenly distributed among the partitions
+#### Cons
+* It can help reduce hot spots but it won't reduce it entirely
+* Range queries can no longer be used
+
+### Don't use modulo when using hash based partitioning
+* Instead of assigning range of hashes to partitions, use modulo function to assign hashes to partitions
+* hash(key) % no. of partitions = partition no
+* Let's suppose we have 5 nodes and the hash output of a key is 55 so 55 % 5 = 0 so you assign all the keys whose hash output value is 55 to partition numbered or node numbered 0
+#### Issues with this approach
+* Node addition
+When a node is added then all the keys to be rehashed and it will be mapped to different nodes. Movement of data will increase
+* Node removal
+When a node is removed then all the keys to be rehashed and it will be mapped to different nodes. Movement of data will increase
+#### Cons
+* Nodes will not horizontally scale to handle the dynamic load
+* Addition or removal of nodes breaks the existing mapping between keys and nodes
+* Massive data movement when the no. of nodes changes
+
+ 
