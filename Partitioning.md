@@ -33,6 +33,7 @@
 #### Pros
 * Range queries are easy
 * Keys can be sorted inside a partition
+* Reading keys are easier as we know which keys belongs to which partition
 #### Cons
 * Not an optimal solution as data might not be evenly distributed among the partitions which can lead to hot partitions or skewed partitions
 * Difficult to scale to handle the dynamic load
@@ -54,6 +55,7 @@
 * This partition strategy is being used by - MongoDB, Cassandra
 #### Pros
 * Keys will be evenly distributed among the partitions
+* Reading keys are easier as we know which keys belongs to which partition
 #### Cons
 * It can help reduce hot spots but it won't reduce it entirely
 * Range queries can no longer be used
