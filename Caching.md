@@ -27,6 +27,16 @@
 * can be implemented using - query cache, result cache, index cache, distributed cache
 
 ## 4. Client Caching
+* stores frequently access data on the client side
+* e.g - Browser cache, Local storage cache, Session storage cache
+
 ## 5. Server side or App server Caching
+* stores frequently access data in applications
+* e.g - Application cache, Distributed cache, API response cache
+
 ## 6. CDN Caching
+* stores frequently access data (images, videos, static assets) in CDN
+* reduces the latency
+ 
 ## 7. DNS Caching
+* stores DNS queries result in DNS
