@@ -128,3 +128,14 @@ There are 5 methods
 * this is used in web browsers and CDN
 * it serves the data immediately from the cache while the data is being asynchronously updated in the background
 * makes sure the data is return to the client even if it's a stale content
+
+# Cache Read Strategies
+There are two strategies
+
+## Read Through Cache
+* cache is responsible for retrieving the data from the database and updates it in case of cache miss
+* app. first makes a request to the cache if the data is present in the cache it is immediately return else cache will retrieve the data from the database, updates it and return to the app.
+
+## Read Aside Cache
+* application is responsible for retrieving the data from the database and updates it in the cache in case of cache miss
+* app. first makes a request to the cache if the data is present in the cache it is immediately return else it will retrieve the data from the database, returns it and updates it in the cache
