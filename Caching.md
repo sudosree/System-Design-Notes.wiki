@@ -172,3 +172,36 @@ There are 4 types of consistency models
 * data will be eventually propagated to other caches
 * there is no specific time or order
 * best performance among all the consistency models
+
+# Caching Challenges
+Followings are the problems related to caching
+
+## Thundering Herd
+* when there is cache miss or the data present in the cache expires then there is a sudden surge in the requests to the origin source of truth
+* database becomes overloaded with excessive request
+solutions - background updates to refresh the cache before data expires, staggered expiration times, cache locking
+
+## Cache Penetration
+* when requests goes to the origin server bypassing the cache
+* usually happens for rarely accessed data or non-existent data
+* solutions - cache negative response or use bloom filter to check the existence of data before querying the cache
+
+## Big Key
+* if you store large data sets it can lead to cache eviction
+* solutions - compress large datasets, break large datasets into smaller chunks
+
+## Hot Key
+* leads to excessive request to cache, cause unbalanced distribution of load
+* solutions - consistent hashing, replicate data across multiple nodes to reduce the load
+
+## Cache Stampede (Dogpile)
+* when multiple requests are sent simultaneously for the same data causing excessive load on the cache and the database
+* solutions - join multiple requests into a single request for the same set of data and then sent to cache and database
+
+## Cache Pollution
+* less frequently access data displaces more frequently access data leading to less cache hit rate
+* solutions - use LRU and LFU
+
+## Cache Drift
+* inconsistency between cache and database due to update or change in data
+* solutions - use good cache invalidation strategy
