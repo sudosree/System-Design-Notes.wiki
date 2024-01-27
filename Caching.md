@@ -139,3 +139,36 @@ There are two strategies
 ## Read Aside Cache
 * application is responsible for retrieving the data from the database and updates it in the cache in case of cache miss
 * app. first makes a request to the cache if the data is present in the cache it is immediately return else it will retrieve the data from the database, returns it and updates it in the cache
+
+# Cache Coherence
+* all cache servers should see the same data if there is any update in the data
+* every cache has its own local copy
+* there are two ways to achieve cache coherence -
+
+## Write invalidate
+* when a cache updates its local copy of the data it broadcasts a message to other caches to invalidate their copies. When another cache requires the data it retrieves it from the cache that made the change
+
+## Write update or Write broadcast
+* when a cache updates its local copy of the data it broadcasts a message to other caches to update their copies then other caches update their local copies
+
+# Cache Consistency Models
+There are 4 types of consistency models
+
+## Strict Consistency
+* any updates to the data is instantly visible to other caches as well
+* require significant synchronization overhead and negatively impact the performance
+
+## Sequential Consistency
+* all operations on data appear to occur in a specific sequential order across all caches
+* slightly better than strict consistency
+* require significant synchronization overhead and negatively impact the performance
+
+## Casual Consistency
+* casual related operations appear to occur in order across all caches 
+* slightly better than sequential consistency
+* require significant synchronization overhead and negatively impact the performance
+
+## Eventual Consistency
+* data will be eventually propagated to other caches
+* there is no specific time or order
+* best performance among all the consistency models
