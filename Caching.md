@@ -40,3 +40,91 @@
  
 ## 7. DNS Caching
 * stores DNS queries result in DNS
+
+# Cache Replacement Policies
+There are 4 replacement policies
+
+## Least Recently Used (LRU)
+* Removes the least recently used item from the cache when it becomes full
+* assumes that items that are accessed more recently are more likely to be accessed again in the future
+
+## Least Frequently Used (LFU)
+* Removes the least frequently used item from the cache when it becomes full
+* assumes that items that are accessed more frequently are more likely to be accessed again in the future
+
+## First in First Out (FIFO)
+* Removes the old item from the cache when it becomes full
+* assumes that items that are old are less likely to be accessed again in the future
+
+## Random Replacement
+* Removes a random item from the cache when it becomes full
+* doesn't assume anything
+
+# Cache Invalidation Strategy
+There are 4 strategies
+
+## Write Through Cache
+* Writes data to the cache and the database at the same time
+* Pros are -
+* No loss of data as the data is always available in the cache and the database
+* Data is always consistent between the cache and the database
+* Cons are -
+* Every write operation is done twice (cache and database) which increases the latency
+* For write heavy application this is not a good choice
+
+## Write Around Cache
+* Writes data to the database bypassing the cache and the completion is done immediately to the client once the data is written to the database
+* In case of cache miss data will be fetched from the database and will be stored in the cache for future use
+* Pros are -
+* Cache is not flooded with write operations that will not subsequently be re-read
+* Cons are -
+* Chances of cache miss if a read request comes for the most recent write operation it will not be present in the cache and data will be fetched from the database
+* High latency as data will be fetched from the database if it's not available in the cache
+
+## Write Back Cache
+* Writes data to the cache first and the completion is done immediately to the client
+* Data is written to the database only when the cache becomes full and it becomes necessary to free up the space
+* Pros are -
+* Low latency and high throughput as the data is immediately written to the cache only
+* Good choice for write heavy applications
+* Cons are -
+* Risk of data loss in case of crash, power failure as the data is only written to the cache at first
+* Data becomes inconsistent between cache and database
+
+## Write Behind Cache
+* Similar to Write around cache
+* Writes data to the cache first and the completion is done immediately to the client
+* Data is written to the database later at specified interval
+* Pros are -
+* Low latency and high throughput as the data is immediately written to the cache only
+* Good choice for write heavy applications
+* Cons are -
+* Risk of data loss in case of crash, power failure as the data is only written to the cache at first
+* Data becomes inconsistent between cache and database
+
+# Cache Invalidation Methods
+There are 5 methods
+
+## Purge
+* immediately removes the data from the cache
+* used when the data is updated or changed in the database
+* when the next request comes for the same data it is fetched from the database and then cached
+
+## Refresh
+* refresh the data with upto date version from the database
+* doesn't remove the data from the cache instead it updates the data with the latest version from the database
+* always fetches the data from the database even if it is already present in the cache
+
+## Ban
+* immediately removes the data from the cache
+* then fetches the data from the database and then updates the cache
+
+## Time to Live (TTL)
+* every data in the cache has a ttl value which decides for how long the data is valid
+* when a request comes it checks the ttl value for the data in the cache, if it's expired then it becomes stale and no longer valid
+* then it fetches data from the database and updates the cache
+
+## Stale while revalidate
+* this is used in web browsers and CDN
+* it serves the data immediately from the cache while the data is being asynchronously updated in the background
+* makes sure the data is return to the client even if it's a stale content
