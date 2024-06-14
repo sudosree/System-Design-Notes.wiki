@@ -66,4 +66,9 @@
 * Sharding using consistent hashing
 * each shard will have multiple replicas
 
+### Handle Concurrent write requests ???
+* Last write wins - loss of data
+* Version vectors
+* Merge concurrent written values
+
 
