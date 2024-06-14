@@ -26,9 +26,17 @@
 * Storage req. per year = 30 GB * 365 ~ 300 = 9 TB
 * Storage req. for 10 years = 9 TB * 10 = 90 TB
 
-## Cons of Key Value store in a single system
+## Cons of single server key value store
 * Single point of failure
-* Not scalable - can't store massive data
-* Not reliable, available
+* Not scalable - can't store massive data on a single system, need to split data - sharding
+* Not reliable, not available
+
+## Challenges in Distributed key value store
+* Availability and Reliability guarantee ?
+* Consistency guarantee ?
+* How sharding will work ?
+* Handle failures ?
+
+## High Level Design
 
 
