@@ -39,4 +39,31 @@
 
 ## High Level Design
 
+### Write request flow (Simple flow)
+* client makes a write request to load balancer - put("name", "john")
+* load balancer forwards the request to the cache (for faster access)
+* Once the data is stored in cache, request is sent to Application server
+* From AS it is sent to database for persistent storage
+
+### Read request flow (Simple flow)
+* client makes a read request to load balancer - get("name")
+* load balancer forwards the request to the cache (for faster access)
+* Cache returns the data if it is present else it is retrieved from the database via App Server
+
+
+## Deep Dive
+
+### Availability and Reliability guarantee ???
+* Using Replication (Single Leader or Multi Leader or Leaderless)
+* Choose Multi Leader or Leaderless replication - Why ?????
+
+### Consistency guarantee ???
+* Quorum policies
+* W+R <= N -> Eventual Consistency
+* W+R > N -> Strong Consistency
+
+### Store large data ???
+* Sharding using consistent hashing
+* each shard will have multiple replicas
+
 
