@@ -72,6 +72,8 @@ Solution - read your own write or read after write consistency or read your writ
 2. User first reads from a fresh replica then from a stale replica. So for the user time appears to go backward. Solution - Monotonic Reads
 3. Some partitions are replicated slower than others then observer may see the answer before the question. Solution - Consistent Prefix Reads
 
+### Solutions for Replication Lag
+
 #### Read your write consistency
 * Always read data from the leader that may be modified by a user otherwise read it from the follower (Need to know what all data can be modified by the user)
 * Keep track of the last updated timestamp for a user and make all the read requests till 1 min after the last updated timestamp from the leader after that from the follower. 
