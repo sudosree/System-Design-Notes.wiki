@@ -67,7 +67,7 @@
 * Time takes for a data to be replicated from the leader to a follower
 
 ### Problems with Replication Lag in asynchronous replication
-1. User makes a write request and after some time it makes a read request and if the read request goes to a stale follower then the user will see outdated information
+1. User makes a write request and after some time it makes a read request from a stale follower then the user will see outdated information
 Solution - read your own write or read after write consistency or read your write consistency
 2. User first reads from a fresh replica then from a stale replica. So for the user time appears to go backward. Solution - Monotonic Reads
 3. Some partitions are replicated slower than others then observer may see the answer before the question. Solution - Consistent Prefix Reads
