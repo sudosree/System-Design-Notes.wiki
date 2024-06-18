@@ -69,6 +69,8 @@
 ### Problems with Replication Lag in asynchronous replication
 1. User makes a write request and after some time it makes a read request and if the read request goes to a stale follower then the user will see outdated information
 Solution - read your own write or read after write consistency or read your write consistency
+2. User first reads from a fresh replica then from a stale replica. So for the user time appears to go backward. Solution - Monotonic Reads
+3. Some partitions are replicated slower than others then observer may see the answer before the question. Solution - Consistent Prefix Reads
 
 #### Read your write consistency
 * Always read data from the leader that may be modified by a user otherwise read it from the follower (Need to know what all data can be modified by the user)
@@ -81,6 +83,15 @@ Follower LastUpdatedTimestamp - 18th June 09:20:00
 
 Leader LastUpdatedTimestamp - 18th June 10:00:00
 Follower LastUpdatedTimestamp - 18th June 10:20:00
+
+
+#### Monotonic Reads
+* User should always read from the same replica
+* If the replica fails then the read requests will be redirected to another replica
+
+
+#### Consistent Prefix Reads
+* Writes that are causally related to each other should be in the same partition
 
 
 ## Problems with Single Leader Replication
