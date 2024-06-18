@@ -39,5 +39,11 @@
 * Once the follower has processed all the data changes after the snapshot from the leader then it can start processing the requests from leader as they happen
 
 
-## Handle Follower failure
+## Handle follower failure
+* Follower always keeps a log of the data changes
+* When a follower becomes available after the n/w outage it can recover quickly using the log it maintains
+* Then it connects to the leader and requests all the data changes happened after it's last transaction
+* When the follower processed all the data changes from the leader it can start processing the requests from leader as before
+
+## Handle leader failure
 
