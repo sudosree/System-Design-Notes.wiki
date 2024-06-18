@@ -28,8 +28,9 @@
 * High availability
 
 #### Cons
-* Weak consistency as followers do not have upto date data with the leader
+* Eventual consistency as followers do not have upto date data with the leader at the moment but eventually it will catch up with the leader
 * Weaker durability
+* Read requests might have stale data
 
 
 ## Steps to add new follower
