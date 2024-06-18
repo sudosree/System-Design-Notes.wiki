@@ -45,7 +45,7 @@
 * Then it connects to the leader and requests all the data changes happened after it's last transaction
 * When the follower processed all the data changes from the leader it can start processing the requests from leader as before
 
-## Handle leader failure
+## Handle leader failure (also called Failover)
 1. Detect the leader failure - using heartbeat (Gossip Protocol)
 2. Choose a new leader
    * A follower node is elected as a new leader using election process
@@ -54,3 +54,9 @@
    * All the write requests should go to the new leader
    * All the followers should consume the data from the new leader
    * If the old leader joins the cluster it should behave as a follower
+
+
+## Problems with Failover in case of Single Leader Replication
+* Data loss - In asynchronous replication is used then new elected leader might not have all the data compared to the old leader. If old leader joins the cluster there will be data inconsistency issues.
+* Split Brain - Both the leaders accept the write requests and there will be concurrent write issues
+* Timeout period
