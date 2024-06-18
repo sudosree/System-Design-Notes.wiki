@@ -46,4 +46,11 @@
 * When the follower processed all the data changes from the leader it can start processing the requests from leader as before
 
 ## Handle leader failure
-
+1. Detect the leader failure - using heartbeat (Gossip Protocol)
+2. Choose a new leader
+   * A follower node is elected as a new leader using election process
+   * Follower node elected as a new leader should have the most upto date data with the old leader
+3. Reconfigure the system to use the new leader
+   * All the write requests should go to the new leader
+   * All the followers should consume the data from the new leader
+   * If the old leader joins the cluster it should behave as a follower
