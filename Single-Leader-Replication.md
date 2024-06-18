@@ -61,3 +61,23 @@
 * Data loss - If asynchronous replication is used then new elected leader might not have all the data compared to the old leader. If old leader joins the cluster there will be data inconsistency issues.
 * Split Brain - Both the leaders accept the write requests and there will be concurrent write issues
 * Timeout period
+
+
+## Replication Lag
+* Time takes for a data to be replicated from the leader to a follower
+
+### Problems with Replication Lag in asynchronous replication
+1. User makes a write request and after some time it makes a read request and if the read request goes to a stale follower then the user will see outdated information
+Solution - read your own write or read after write consistency or read your write consistency
+
+#### Read your write consistency
+* Always read data from the leader that may be modified by a user otherwise read it from the follower (Need to know what all data can be modified by the user)
+* Keep track of the last updated timestamp for a user and make all the read requests till 1 min after the last updated timestamp from the leader after that from the follower. 
+* Check if the replication lag between the leader and the follower is more than 1 min i.e the follower is more than 1 min behind the leader replica. If yes then do not read from the follower.
+
+Leader LastUpdatedTimestamp - 18th June 10:00:00
+Follower LastUpdatedTimestamp - 18th June 09:20:00
+* Read from the follower replica if the last updated timestamp of the follower is at least the last updated timestamp of the leader replica
+
+Leader LastUpdatedTimestamp - 18th June 10:00:00
+Follower LastUpdatedTimestamp - 18th June 10:20:00
