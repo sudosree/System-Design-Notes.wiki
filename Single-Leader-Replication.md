@@ -77,7 +77,13 @@ Solution - read your own write or read after write consistency or read your writ
 
 Leader LastUpdatedTimestamp - 18th June 10:00:00
 Follower LastUpdatedTimestamp - 18th June 09:20:00
-* Read from the follower replica if the last updated timestamp of the follower is at least the last updated timestamp of the leader replica
+* Read from the follower replica if the last updated timestamp for a user in the follower is at least the last updated timestamp in the leader replica
 
 Leader LastUpdatedTimestamp - 18th June 10:00:00
 Follower LastUpdatedTimestamp - 18th June 10:20:00
+
+
+## Problems with Single Leader Replication
+* If the leader replica goes down then all the write requests will be blocked and the system will become unavailable
+* Asynchronous follower replica might give the stale data for the read requests
+* Easier to scale the read or follower replicas for the asynchronous replication as compared to synchronous replication
