@@ -57,6 +57,6 @@
 
 
 ## Problems with Failover in case of Single Leader Replication
-* Data loss - In asynchronous replication is used then new elected leader might not have all the data compared to the old leader. If old leader joins the cluster there will be data inconsistency issues.
+* Data loss - If asynchronous replication is used then new elected leader might not have all the data compared to the old leader. If old leader joins the cluster there will be data inconsistency issues.
 * Split Brain - Both the leaders accept the write requests and there will be concurrent write issues
 * Timeout period
