@@ -20,6 +20,7 @@
 ### Asynchronous Replication
 * Leader accepts the write requests and sends out the acknowledgement to the client.
 * Leader sends out the write request to followers and doesn't wait for the acknowledgement from them
+* Replication Lag - Time it takes the data to be replicated from the leader to the followers
 
 #### Pros
 * Write request is fast as leader doesn't need to wait for the acknowledgement from its followers
@@ -29,3 +30,14 @@
 #### Cons
 * Weak consistency as followers do not have upto date data with the leader
 * Weaker durability
+
+
+## Steps to add new follower
+* Always take the consistent snapshot of the leader replica at some point
+* Copy the snapshot from the leader to the follower
+* After the snapshot is copied to the follower, it connects to the leader and requests all the data changes that has happened after the snapshot
+* Once the follower has processed all the data changes after the snapshot from the leader then it can start processing the requests from leader as they happen
+
+
+## Handle Follower failure
+
