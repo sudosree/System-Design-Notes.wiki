@@ -17,6 +17,11 @@
 * High Throughput
 * Fault Tolerant
 
+## Cons of Replication
+* Replicas should be insync
+* Consistency among replicas
+* Handle concurrent write using conflict resolution 
+
 ## Types of Replication
 ### Single Leader Replication
 ### Multi Leader Replication
