@@ -20,7 +20,7 @@
 ### Asynchronous Replication
 * Leader accepts the write requests and sends out the acknowledgement to the client.
 * Leader sends out the write request to followers and doesn't wait for the acknowledgement from them
-* Replication Lag - Time it takes the data to be replicated from the leader to the followers
+* Replication Lag - Time it takes for the data to be replicated from the leader to the followers
 
 #### Pros
 * Write request is fast as leader doesn't need to wait for the acknowledgement from its followers
