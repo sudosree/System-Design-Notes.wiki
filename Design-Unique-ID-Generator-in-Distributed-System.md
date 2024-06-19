@@ -15,5 +15,11 @@
 * High Availability
 * Scalability
 
+## Back of the envelope estimation
+* 100 million unique ids per day
+* 36500 million unique ids per year
+* No. of years to deplete = 2^64/36500 million
+
 
 ## High Level Design
+
