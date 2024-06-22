@@ -1,1 +1,1 @@
-## What is Multi Leader Replication ?
+## Multi Leader Replication
