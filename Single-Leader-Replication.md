@@ -32,6 +32,20 @@
 * Weaker durability
 * Read requests might have stale data
 
+### Semi-synchronous Replication
+* Leader replica accepts the write requests and send it to the follower replicas
+* Leader replica waits for the acknowledgement from atleast one follower replica
+* Once it receives the acknowledgement from atleast one follower replica, it considers the write request to be successful
+
+#### Pros
+* Ensures some level of strong consistency between leader and follower replica
+* Low latency and improved performance wrt fully synchronous replication
+
+#### Cons
+* some level of eventual consistency
+* Read requests might have stale data
+* Weaker durability
+
 
 ## Steps to add new follower
 * Always take the consistent snapshot of the leader replica at some point
