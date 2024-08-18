@@ -12,8 +12,9 @@
 * Write conflicts -> multiple leader replicas accepts the write requests and when it will be asynchronously replicated to other leader replicas conflicts will arise
 * Eventual consistency
 
+### Conflict Detection
+* Capture Happen Before Relationship
 
 ### Conflict Resolution
 * Last Write Win Strategy
 * Conflict-free Replicated Data Types (CRDTs)
-* Capture Happen Before Relationship
